@@ -1,0 +1,70 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "getAir SmartControl Hub",
+        "description": "Gib die lokale IP-Adresse des Hubs ein. Ein per UDP gefundener Hub wird automatisch vorgeschlagen.",
+        "data": {
+          "host": "IP-Adresse oder Hostname",
+          "port": "TCP-Port"
+        }
+      },
+      "reconfigure": {
+        "title": "getAir SmartControl Hub neu konfigurieren",
+        "description": "Aktualisiere die lokale IP-Adresse oder den TCP-Port des Hubs.",
+        "data": {
+          "host": "IP-Adresse oder Hostname",
+          "port": "TCP-Port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Die Verbindung zum Hub ist fehlgeschlagen. Prüfe IP-Adresse, TCP-Port und Netzwerkverbindung."
+    },
+    "abort": {
+      "already_configured": "Dieser SmartControl Hub ist bereits eingerichtet.",
+      "entry_not_found": "Die bestehende Konfiguration konnte nicht gefunden werden.",
+      "reconfigure_successful": "Die Verbindungseinstellungen wurden aktualisiert."
+    }
+  },
+  "entity": {
+    "number": {
+      "fan_stage": {
+        "name": "Lüfterstufe"
+      },
+      "target_temperature": {
+        "name": "Zieltemperatur"
+      }
+    },
+    "select": {
+      "ventilation_mode": {
+        "name": "Lüftungsmodus",
+        "state": {
+          "exhaust": "Abluft",
+          "supply": "Zuluft",
+          "alternating": "Wechselbetrieb"
+        }
+      }
+    },
+    "sensor": {
+      "air_quality": {
+        "name": "Luftqualitätsindex"
+      },
+      "pressure": {
+        "name": "Luftdruck"
+      },
+      "run_hours": {
+        "name": "Betriebsstunden"
+      },
+      "iaq_accuracy": {
+        "name": "Status des Luftqualitätssensors",
+        "state": {
+          "run_in": "Einlaufphase",
+          "calibration_required": "Kalibrierung erforderlich",
+          "calibrating": "Kalibrierung läuft",
+          "calibrated": "Kalibriert"
+        }
+      }
+    }
+  }
+}

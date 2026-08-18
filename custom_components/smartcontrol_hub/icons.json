@@ -1,0 +1,28 @@
+{
+  "entity": {
+    "number": {
+      "fan_stage": {
+        "default": "mdi:fan-speed-2"
+      },
+      "target_temperature": {
+        "default": "mdi:thermometer"
+      }
+    },
+    "select": {
+      "ventilation_mode": {
+        "default": "mdi:air-filter"
+      }
+    },
+    "sensor": {
+      "air_quality": {
+        "default": "mdi:air-filter"
+      },
+      "iaq_accuracy": {
+        "default": "mdi:check-decagram-outline"
+      },
+      "run_hours": {
+        "default": "mdi:timer-outline"
+      }
+    }
+  }
+}

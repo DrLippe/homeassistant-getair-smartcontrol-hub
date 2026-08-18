@@ -1,0 +1,70 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "getAir SmartControl Hub",
+        "description": "Enter your hub's local IP address. A hub discovered through UDP broadcast is suggested automatically.",
+        "data": {
+          "host": "IP address or host name",
+          "port": "TCP port"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure getAir SmartControl Hub",
+        "description": "Update the local IP address or TCP port of the hub.",
+        "data": {
+          "host": "IP address or host name",
+          "port": "TCP port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to connect to the hub. Check its IP address, TCP port, and local network connection."
+    },
+    "abort": {
+      "already_configured": "This SmartControl Hub is already configured.",
+      "entry_not_found": "The existing configuration could not be found.",
+      "reconfigure_successful": "The hub connection settings were updated."
+    }
+  },
+  "entity": {
+    "number": {
+      "fan_stage": {
+        "name": "Fan stage"
+      },
+      "target_temperature": {
+        "name": "Target temperature"
+      }
+    },
+    "select": {
+      "ventilation_mode": {
+        "name": "Ventilation mode",
+        "state": {
+          "exhaust": "Exhaust",
+          "supply": "Supply",
+          "alternating": "Alternating"
+        }
+      }
+    },
+    "sensor": {
+      "air_quality": {
+        "name": "Air quality index"
+      },
+      "pressure": {
+        "name": "Air pressure"
+      },
+      "run_hours": {
+        "name": "Operating hours"
+      },
+      "iaq_accuracy": {
+        "name": "Air quality sensor status",
+        "state": {
+          "run_in": "Run-in",
+          "calibration_required": "Calibration required",
+          "calibrating": "Calibrating",
+          "calibrated": "Calibrated"
+        }
+      }
+    }
+  }
+}
