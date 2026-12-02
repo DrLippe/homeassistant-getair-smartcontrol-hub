@@ -22,18 +22,18 @@ async def async_setup_entry(
 ) -> None:
     """Set up exact-stage and temperature controls for every known zone."""
     coordinator: SmartControlCoordinator = hass.data[DOMAIN][entry.entry_id]
-    known_addresses: set[int] = set()
+    known_names: set[str] = set()
 
     @callback
     def async_add_new_zones() -> None:
-        new_addresses = set(coordinator.data["zones"]) - known_addresses
-        if new_addresses:
+        new_names = set(coordinator.data["zones"]) - known_names
+        if new_names:
             entities: list[NumberEntity] = []
-            for address in sorted(new_addresses):
-                entities.append(SmartControlFanStage(coordinator, address))
-                entities.append(SmartControlTargetTemperature(coordinator, address))
+            for name in sorted(new_names):
+                entities.append(SmartControlFanStage(coordinator, name))
+                entities.append(SmartControlTargetTemperature(coordinator, name))
             async_add_entities(entities)
-            known_addresses.update(new_addresses)
+            known_names.update(new_names)
 
     async_add_new_zones()
     entry.async_on_unload(coordinator.async_add_listener(async_add_new_zones))
@@ -48,10 +48,10 @@ class SmartControlFanStage(SmartControlZoneEntity, NumberEntity):
     _attr_native_step = 0.1
     _attr_mode = NumberMode.SLIDER
 
-    def __init__(self, coordinator: SmartControlCoordinator, address: int) -> None:
+    def __init__(self, coordinator: SmartControlCoordinator, name: str) -> None:
         """Initialize the native-speed control."""
-        super().__init__(coordinator, address)
-        self._attr_unique_id = f"{coordinator.entry.entry_id}_zone_{address}_fan_stage"
+        super().__init__(coordinator, name)
+        self._attr_unique_id = f"{coordinator.entry.entry_id}_zone_{name}_fan_stage"
 
     @property
     def native_value(self) -> float | None:
@@ -61,7 +61,7 @@ class SmartControlFanStage(SmartControlZoneEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         """Write the selected floating-point speed without integer rounding."""
-        await self.coordinator.async_set_stage(self._address, value)
+        await self.coordinator.async_set_stage(self._zone_key, value)
 
 
 class SmartControlTargetTemperature(SmartControlZoneEntity, NumberEntity):
@@ -75,11 +75,11 @@ class SmartControlTargetTemperature(SmartControlZoneEntity, NumberEntity):
     _attr_native_step = 0.5
     _attr_mode = NumberMode.BOX
 
-    def __init__(self, coordinator: SmartControlCoordinator, address: int) -> None:
+    def __init__(self, coordinator: SmartControlCoordinator, name: str) -> None:
         """Initialize the target-temperature control."""
-        super().__init__(coordinator, address)
+        super().__init__(coordinator, name)
         self._attr_unique_id = (
-            f"{coordinator.entry.entry_id}_zone_{address}_target_temperature"
+            f"{coordinator.entry.entry_id}_zone_{name}_target_temperature"
         )
 
     @property
@@ -89,4 +89,4 @@ class SmartControlTargetTemperature(SmartControlZoneEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         """Write a new zone target temperature."""
-        await self.coordinator.async_set_target_temperature(self._address, value)
+        await self.coordinator.async_set_target_temperature(self._zone_key, value)

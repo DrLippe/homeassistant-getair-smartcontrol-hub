@@ -22,17 +22,17 @@ async def async_setup_entry(
 ) -> None:
     """Set up current and subsequently discovered ventilation modes."""
     coordinator: SmartControlCoordinator = hass.data[DOMAIN][entry.entry_id]
-    known_addresses: set[int] = set()
+    known_names: set[str] = set()
 
     @callback
     def async_add_new_zones() -> None:
-        new_addresses = set(coordinator.data["zones"]) - known_addresses
-        if new_addresses:
+        new_names = set(coordinator.data["zones"]) - known_names
+        if new_names:
             async_add_entities(
-                SmartControlVentilationMode(coordinator, address)
-                for address in sorted(new_addresses)
+                SmartControlVentilationMode(coordinator, name)
+                for name in sorted(new_names)
             )
-            known_addresses.update(new_addresses)
+            known_names.update(new_names)
 
     async_add_new_zones()
     entry.async_on_unload(coordinator.async_add_listener(async_add_new_zones))
@@ -44,10 +44,10 @@ class SmartControlVentilationMode(SmartControlZoneEntity, SelectEntity):
     _attr_translation_key = "ventilation_mode"
     _attr_options = list(VENTILATION_MODES)
 
-    def __init__(self, coordinator: SmartControlCoordinator, address: int) -> None:
+    def __init__(self, coordinator: SmartControlCoordinator, name: str) -> None:
         """Initialize the ventilation mode selector."""
-        super().__init__(coordinator, address)
-        self._attr_unique_id = f"{coordinator.entry.entry_id}_zone_{address}_mode"
+        super().__init__(coordinator, name)
+        self._attr_unique_id = f"{coordinator.entry.entry_id}_zone_{name}_mode"
 
     @property
     def current_option(self) -> str | None:
@@ -64,5 +64,5 @@ class SmartControlVentilationMode(SmartControlZoneEntity, SelectEntity):
         if option not in VENTILATION_MODES:
             raise HomeAssistantError(f"Unsupported ventilation mode: {option}")
         await self.coordinator.async_set_mode(
-            self._address, VENTILATION_MODES[option]
+            self._zone_key, VENTILATION_MODES[option]
         )

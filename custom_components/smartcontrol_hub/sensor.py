@@ -106,18 +106,18 @@ async def async_setup_entry(
         SmartControlSystemSensor(coordinator, description)
         for description in SYSTEM_SENSORS
     )
-    known_addresses: set[int] = set()
+    known_names: set[str] = set()
 
     @callback
     def async_add_new_zones() -> None:
-        new_addresses = set(coordinator.data["zones"]) - known_addresses
-        if new_addresses:
+        new_names = set(coordinator.data["zones"]) - known_names
+        if new_names:
             async_add_entities(
-                SmartControlZoneSensor(coordinator, address, description)
-                for address in sorted(new_addresses)
+                SmartControlZoneSensor(coordinator, name, description)
+                for name in sorted(new_names)
                 for description in ZONE_SENSORS
             )
-            known_addresses.update(new_addresses)
+            known_names.update(new_names)
 
     async_add_new_zones()
     entry.async_on_unload(coordinator.async_add_listener(async_add_new_zones))
@@ -131,14 +131,14 @@ class SmartControlZoneSensor(SmartControlZoneEntity, SensorEntity):
     def __init__(
         self,
         coordinator: SmartControlCoordinator,
-        address: int,
+        name: str,
         description: SmartControlSensorDescription,
     ) -> None:
         """Initialize a zone sensor with a stable unique identifier."""
-        super().__init__(coordinator, address)
+        super().__init__(coordinator, name)
         self.entity_description = description
         self._attr_unique_id = (
-            f"{coordinator.entry.entry_id}_zone_{address}_{description.key}"
+            f"{coordinator.entry.entry_id}_zone_{name}_{description.key}"
         )
 
     @property
