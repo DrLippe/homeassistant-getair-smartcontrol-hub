@@ -39,24 +39,24 @@ class SmartControlCoordinator(DataUpdateCoordinator[HubData]):
         except (OSError, SmartControlError) as err:
             raise UpdateFailed(f"Unable to communicate with SmartControl Hub: {err}") from err
 
-    async def async_set_stage(self, address: int, stage: float) -> None:
+    async def async_set_stage(self, name: str, stage: float) -> None:
         """Write an exact floating-point fan stage to a ventilation zone."""
-        await self._async_write(self.client.set_stage, address, stage)
+        await self._async_write(self.client.set_stage, name, stage)
 
-    async def async_set_mode(self, address: int, mode: int) -> None:
+    async def async_set_mode(self, name: str, mode: int) -> None:
         """Write a ventilation mode to a ventilation zone."""
-        await self._async_write(self.client.set_mode, address, mode)
+        await self._async_write(self.client.set_mode, name, mode)
 
     async def async_set_target_temperature(
-        self, address: int, temperature: float
+        self, name: str, temperature: float
     ) -> None:
         """Write the target temperature to a ventilation zone."""
-        await self._async_write(self.client.set_target_temp, address, temperature)
+        await self._async_write(self.client.set_target_temp, name, temperature)
 
-    async def _async_write(self, method, address: int, value: int | float) -> None:
+    async def _async_write(self, method, name: str, value: int | float) -> None:
         """Translate connection failures into Home Assistant action errors."""
         try:
-            await self.hass.async_add_executor_job(method, address, value)
+            await self.hass.async_add_executor_job(method, name, value)
         except (OSError, SmartControlError) as err:
             raise HomeAssistantError(
                 f"Unable to send command to SmartControl Hub: {err}"
