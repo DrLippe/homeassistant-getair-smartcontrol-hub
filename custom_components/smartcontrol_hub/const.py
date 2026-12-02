@@ -58,3 +58,21 @@ VENTILATION_MODES_REVERSE: Final[dict[int, str]] = {
 # The final UUID byte distinguishes system and ventilation-zone objects.
 ZONE_UUID_BASE: Final = bytes.fromhex("abbc92414886407f8e36e26d0b6477")
 ZONE_UUID_LAST_RANGE: Final = range(0x6C, 0x74)
+
+# Local Flake property IDs extracted from SmartControl Android model annotations.
+PID_ZONE_NUMBER: Final = 0x2019
+PID_ZONE_RUN_HOURS: Final = 0x2005
+PID_FILTER_CHANGE_HOURS: Final = 0x2006
+PID_TARGET_HUMIDITY: Final = 0x2031
+PID_USE_VOC: Final = 0x2032
+PID_SILENT_AUTOMATIC: Final = 0x2033
+PID_TIME_PROFILE: Final = 0x2050
+PID_DEADLINE: Final = 0x2021
+PID_LOCAL_HUMIDITY: Final = 0x2040
+PID_LOCAL_PRESSURE: Final = 0x2041
+PID_LOCAL_TEMPERATURE: Final = 0x2042
+PID_LOCAL_AIR_QUALITY: Final = 0x2043
+PID_LOCAL_IAQ_ACCURACY: Final = 0x2044
+PID_ZONE_COUNT: Final = 0x2002
+PID_MODE_LOCK: Final = 0x2007
+PID_NOTIFICATION: Final = 0x2008
