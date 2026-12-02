@@ -21,6 +21,22 @@ from .const import (
     MAX_STAGE,
     MIN_STAGE,
     PID_HUMIDITY,
+    PID_ZONE_NUMBER,
+    PID_ZONE_RUN_HOURS,
+    PID_FILTER_CHANGE_HOURS,
+    PID_TARGET_HUMIDITY,
+    PID_USE_VOC,
+    PID_SILENT_AUTOMATIC,
+    PID_TIME_PROFILE,
+    PID_DEADLINE,
+    PID_LOCAL_HUMIDITY,
+    PID_LOCAL_PRESSURE,
+    PID_LOCAL_TEMPERATURE,
+    PID_LOCAL_AIR_QUALITY,
+    PID_LOCAL_IAQ_ACCURACY,
+    PID_ZONE_COUNT,
+    PID_MODE_LOCK,
+    PID_NOTIFICATION,
     PID_MODE,
     PID_NAME,
     PID_OBJ_ADDR,
@@ -323,6 +339,10 @@ def _u32(state, key):
     return None
 
 
+def _first_value(*values):
+    return next((value for value in values if value is not None), None)
+
+
 def _str_val(state, key):
     v = state.get(key)
     if v and v[1]:
@@ -463,8 +483,18 @@ class SmartControlHub:
                 "speed": _f32(st, (addr, PID_SPEED)),
                 "mode": _u8(st, (addr, PID_MODE)),
                 "target_temp": _f32(st, (addr, PID_TARGET_TEMP)),
-                "humidity": _f32(st, (addr, PID_HUMIDITY)),
-                "temperature": _f32(st, (addr, PID_TEMPERATURE)),
+                "humidity": _first_value(_f32(st, (addr, PID_LOCAL_HUMIDITY)), _f32(st, (addr, PID_HUMIDITY))),
+                "temperature": _first_value(_f32(st, (addr, PID_LOCAL_TEMPERATURE)), _f32(st, (addr, PID_TEMPERATURE))),
+                "zone_number": _u8(st, (addr, PID_ZONE_NUMBER)),
+                "run_hours": _u32(st, (addr, PID_ZONE_RUN_HOURS)),
+                "filter_change_hours": _u32(st, (addr, PID_FILTER_CHANGE_HOURS)),
+                "target_humidity": _u8(st, (addr, PID_TARGET_HUMIDITY)),
+                "use_voc": _u8(st, (addr, PID_USE_VOC)),
+                "silent_automatic": _u8(st, (addr, PID_SILENT_AUTOMATIC)),
+                "time_profile": _u8(st, (addr, PID_TIME_PROFILE)),
+                "deadline": _u32(st, (addr, PID_DEADLINE)),
+                "air_quality": _first_value(_f32(st, (addr, PID_LOCAL_AIR_QUALITY)), _f32(st, (addr, PID_SYS_AIR_QUALITY))),
+                "iaq_accuracy": _first_value(_u8(st, (addr, PID_LOCAL_IAQ_ACCURACY)), _u8(st, (addr, PID_SYS_IAQ_ACCURACY))),
             }
         system: dict = {
             "pressure": None,
@@ -472,16 +502,26 @@ class SmartControlHub:
             "iaq_accuracy": None,
             "run_hours": None,
             "firmware": None,
+            "zone_count": None,
+            "mode_lock": None,
+            "notification": None,
         }
         for addr in self.sys_addrs:
+            for key, pid, decoder in (
+                ("zone_count", PID_ZONE_COUNT, _u8),
+                ("mode_lock", PID_MODE_LOCK, _u8),
+                ("notification", PID_NOTIFICATION, _str_val),
+            ):
+                if system[key] is None:
+                    system[key] = decoder(st, (addr, pid))
             if system["pressure"] is None:
-                system["pressure"] = _f32(st, (addr, PID_SYS_PRESSURE))
+                system["pressure"] = _first_value(_f32(st, (addr, PID_LOCAL_PRESSURE)), _f32(st, (addr, PID_SYS_PRESSURE)))
             if system["air_quality"] is None:
-                system["air_quality"] = _f32(st, (addr, PID_SYS_AIR_QUALITY))
+                system["air_quality"] = _first_value(_f32(st, (addr, PID_LOCAL_AIR_QUALITY)), _f32(st, (addr, PID_SYS_AIR_QUALITY)))
             if system["iaq_accuracy"] is None:
-                system["iaq_accuracy"] = _u8(st, (addr, PID_SYS_IAQ_ACCURACY))
+                system["iaq_accuracy"] = _first_value(_u8(st, (addr, PID_LOCAL_IAQ_ACCURACY)), _u8(st, (addr, PID_SYS_IAQ_ACCURACY)))
             if system["run_hours"] is None:
-                system["run_hours"] = _u32(st, (addr, PID_SYS_RUN_HOURS))
+                system["run_hours"] = _first_value(_u32(st, (addr, PID_ZONE_RUN_HOURS)), _u32(st, (addr, PID_SYS_RUN_HOURS)))
             if system["firmware"] is None:
                 system["firmware"] = _str_val(st, (addr, PID_SYS_FIRMWARE))
         return {"zones": zones, "system": system}
