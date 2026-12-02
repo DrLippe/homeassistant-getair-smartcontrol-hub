@@ -574,6 +574,28 @@ class SmartControlHub:
             if reply is None:
                 raise SmartControlError("No reply from gateway when setting target temp")
 
+    def reset_filters(self) -> None:
+        """Confirm a system-wide filter replacement, as in the Android app."""
+        with self._lock:
+            self._ensure()
+            client = self._client
+            self.zones = {addr: self._zone_name(addr) for addr in self.zones}
+            self._validate_zone_names()
+            writes = []
+            for addr in self.zones:
+                client.subscribe(addr)
+                hours = client.state.get((addr, PID_ZONE_RUN_HOURS))
+                previous = client.state.get((addr, PID_FILTER_CHANGE_HOURS))
+                if not hours or not previous or hours[0] != previous[0] or len(hours[1]) != len(previous[1]) or hours[0] != 4 or len(hours[1]) != 4:
+                    raise SmartControlError("Filter counters unavailable or unsupported")
+                writes.append((addr, hours[0], hours[1]))
+            if not writes:
+                raise SmartControlError("No filter counters found")
+            for addr, ptype, value in writes:
+                reply = client.set_property(addr, ptype, PID_FILTER_CHANGE_HOURS, value)
+                if not reply or reply.get("result") != 0:
+                    raise SmartControlError(f"Filter reset failed at {addr}; earlier zones may have been reset")
+
     def close(self) -> None:
         """Close the connection and discard its low-level client."""
         with self._lock:
