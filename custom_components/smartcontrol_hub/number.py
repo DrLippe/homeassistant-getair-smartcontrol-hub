@@ -22,7 +22,7 @@ async def async_setup_entry(
 ) -> None:
     """Set up exact-stage and temperature controls for every known zone."""
     coordinator: SmartControlCoordinator = hass.data[DOMAIN][entry.entry_id]
-    known_names: set[int] = set()
+    known_names: set[str] = set()
 
     @callback
     def async_add_new_zones() -> None:
