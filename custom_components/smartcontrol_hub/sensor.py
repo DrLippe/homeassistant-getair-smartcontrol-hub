@@ -106,7 +106,7 @@ async def async_setup_entry(
         SmartControlSystemSensor(coordinator, description)
         for description in SYSTEM_SENSORS
     )
-    known_names: set[int] = set()
+    known_names: set[str] = set()
 
     @callback
     def async_add_new_zones() -> None:
