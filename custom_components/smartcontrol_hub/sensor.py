@@ -54,6 +54,64 @@ ZONE_SENSORS: tuple[SmartControlSensorDescription, ...] = (
         suggested_display_precision=1,
         value_fn=lambda state: state.get("humidity"),
     ),
+    SmartControlSensorDescription(
+        key="air_quality",
+        name="Luftqualität",
+        device_class=SensorDeviceClass.AQI,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda state: state.get("air_quality"),
+    ),
+    SmartControlSensorDescription(
+        key="run_hours",
+        name="Betriebsstunden",
+        native_unit_of_measurement=UnitOfTime.HOURS,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda state: state.get("run_hours"),
+    ),
+    SmartControlSensorDescription(
+        key="filter_change_hours",
+        name="Betriebsstunden beim letzten Filterwechsel",
+        native_unit_of_measurement=UnitOfTime.HOURS,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda state: state.get("filter_change_hours"),
+    ),
+    SmartControlSensorDescription(
+        key="target_humidity",
+        name="Soll-Luftfeuchtigkeit",
+        native_unit_of_measurement=PERCENTAGE,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda state: state.get("target_humidity"),
+    ),
+    SmartControlSensorDescription(
+        key="zone_number",
+        name="Zonennummer",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda state: state.get("zone_number"),
+    ),
+    SmartControlSensorDescription(
+        key="time_profile",
+        name="Zeitprofil",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda state: state.get("time_profile"),
+    ),
+    SmartControlSensorDescription(
+        key="use_voc",
+        name="VOC-Automatik",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda state: state.get("use_voc"),
+    ),
+    SmartControlSensorDescription(
+        key="silent_automatic",
+        name="Leise Automatik",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda state: state.get("silent_automatic"),
+    ),
+    SmartControlSensorDescription(
+        key="iaq_accuracy",
+        name="Luftqualität Genauigkeit",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda state: state.get("iaq_accuracy"),
+    ),
 )
 
 SYSTEM_SENSORS: tuple[SmartControlSensorDescription, ...] = (
@@ -91,6 +149,24 @@ SYSTEM_SENSORS: tuple[SmartControlSensorDescription, ...] = (
         options=list(IAQ_ACCURACY_STATES.values()),
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda state: IAQ_ACCURACY_STATES.get(state.get("iaq_accuracy")),
+    ),
+    SmartControlSensorDescription(
+        key="zone_count",
+        name="Zonenanzahl",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda state: state.get("zone_count"),
+    ),
+    SmartControlSensorDescription(
+        key="mode_lock",
+        name="Modussperre",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda state: state.get("mode_lock"),
+    ),
+    SmartControlSensorDescription(
+        key="notification",
+        name="Systemmeldung",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda state: state.get("notification"),
     ),
 )
 
