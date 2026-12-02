@@ -30,18 +30,18 @@ class SmartControlEntity(CoordinatorEntity[SmartControlCoordinator]):
 class SmartControlZoneEntity(SmartControlEntity):
     """Base entity belonging to a ventilation zone below the hub device."""
 
-    def __init__(self, coordinator: SmartControlCoordinator, address: int) -> None:
-        """Associate the entity with its stable protocol object address."""
+    def __init__(self, coordinator: SmartControlCoordinator, name: str) -> None:
+        """Identify zones by their controller-configured names, not addresses."""
         super().__init__(coordinator)
-        self._address = address
+        self._zone_key = name
 
     @property
     def device_info(self) -> DeviceInfo:
         """Represent each configured zone as a separate linked device."""
         hub_identifier = self.coordinator.entry.entry_id
         return DeviceInfo(
-            identifiers={(DOMAIN, f"{hub_identifier}_zone_{self._address}")},
-            name=self._zone.get("name") or f"Zone {self._address}",
+            identifiers={(DOMAIN, f"{hub_identifier}_zone_{self._zone_key}")},
+            name=self._zone.get("name") or self._zone_key,
             manufacturer=MANUFACTURER,
             model="SmartControl ventilation zone",
             via_device=(DOMAIN, hub_identifier),
@@ -50,9 +50,9 @@ class SmartControlZoneEntity(SmartControlEntity):
     @property
     def _zone(self) -> ZoneData:
         """Return the current snapshot for this zone."""
-        return self.coordinator.data["zones"].get(self._address, {})
+        return self.coordinator.data["zones"].get(self._zone_key, {})
 
     @property
     def available(self) -> bool:
         """Mark disappeared zones unavailable without removing their history."""
-        return super().available and self._address in self.coordinator.data["zones"]
+        return super().available and self._zone_key in self.coordinator.data["zones"]
