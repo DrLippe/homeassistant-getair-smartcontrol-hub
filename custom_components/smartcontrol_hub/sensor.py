@@ -182,6 +182,7 @@ async def async_setup_entry(
         SmartControlSystemSensor(coordinator, description)
         for description in SYSTEM_SENSORS
     )
+    async_add_entities([SmartControlFilterPerformance(coordinator)])
     known_names: set[str] = set()
 
     @callback
@@ -244,3 +245,29 @@ class SmartControlSystemSensor(SmartControlEntity, SensorEntity):
     def native_value(self) -> float | int | str | None:
         """Read the current value from the coordinated hub snapshot."""
         return self.entity_description.value_fn(self.coordinator.data["system"])
+
+
+class SmartControlFilterPerformance(SmartControlEntity, SensorEntity):
+    """System-wide remaining filter life, based on the most-used zone."""
+
+    _attr_name = "Filterleistung"
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_icon = "mdi:air-filter"
+    _attr_suggested_display_precision = 0
+
+    def __init__(self, coordinator: SmartControlCoordinator) -> None:
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{coordinator.entry.entry_id}_system_filter_performance"
+
+    @property
+    def native_value(self) -> float | None:
+        ages = []
+        for zone in self.coordinator.data["zones"].values():
+            hours = zone.get("run_hours")
+            last = zone.get("filter_change_hours")
+            if hours is None or last is None:
+                return None
+            ages.append(max(0, hours - last))
+        if not ages:
+            return None
+        return max(0.0, 100.0 - max(ages) * 100.0 / 2190)
