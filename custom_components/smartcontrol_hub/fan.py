@@ -24,17 +24,17 @@ async def async_setup_entry(
 ) -> None:
     """Set up current zones and add subsequently discovered zones."""
     coordinator: SmartControlCoordinator = hass.data[DOMAIN][entry.entry_id]
-    known_addresses: set[int] = set()
+    known_names: set[int] = set()
 
     @callback
     def async_add_new_zones() -> None:
-        new_addresses = set(coordinator.data["zones"]) - known_addresses
-        if new_addresses:
+        new_names = set(coordinator.data["zones"]) - known_names
+        if new_names:
             async_add_entities(
-                SmartControlFan(coordinator, address)
-                for address in sorted(new_addresses)
+                SmartControlFan(coordinator, name)
+                for name in sorted(new_names)
             )
-            known_addresses.update(new_addresses)
+            known_names.update(new_names)
 
     async_add_new_zones()
     entry.async_on_unload(coordinator.async_add_listener(async_add_new_zones))
@@ -51,10 +51,10 @@ class SmartControlFan(SmartControlZoneEntity, FanEntity):
         | getattr(FanEntityFeature, "TURN_OFF", 0)
     )
 
-    def __init__(self, coordinator: SmartControlCoordinator, address: int) -> None:
+    def __init__(self, coordinator: SmartControlCoordinator, name: str) -> None:
         """Initialize a fan with a stable entity identifier."""
-        super().__init__(coordinator, address)
-        self._attr_unique_id = f"{coordinator.entry.entry_id}_zone_{address}_fan"
+        super().__init__(coordinator, name)
+        self._attr_unique_id = f"{coordinator.entry.entry_id}_zone_{name}_fan"
 
     @property
     def is_on(self) -> bool | None:
@@ -77,7 +77,7 @@ class SmartControlFan(SmartControlZoneEntity, FanEntity):
     async def async_set_percentage(self, percentage: int) -> None:
         """Set a zone's speed through Home Assistant's fan interface."""
         await self.coordinator.async_set_stage(
-            self._address, percentage_to_stage(percentage)
+            self._zone_key, percentage_to_stage(percentage)
         )
 
     async def async_turn_on(
@@ -93,9 +93,9 @@ class SmartControlFan(SmartControlZoneEntity, FanEntity):
             if percentage is not None
             else self._zone.get("speed") or DEFAULT_STAGE
         )
-        await self.coordinator.async_set_stage(self._address, stage)
+        await self.coordinator.async_set_stage(self._zone_key, stage)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the zone off by writing its zero stage."""
         del kwargs
-        await self.coordinator.async_set_stage(self._address, 0.0)
+        await self.coordinator.async_set_stage(self._zone_key, 0.0)
