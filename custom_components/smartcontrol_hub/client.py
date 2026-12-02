@@ -394,6 +394,7 @@ class SmartControlHub:
             addr: self._zone_name(addr)
             for addr in sorted(zone_addrs)
         }
+        self._validate_zone_names()
 
         # System objects (e.g. CO2 / device count) must be kept subscribed too,
         # otherwise the gateway stops pushing their values and they go stale.
@@ -403,6 +404,24 @@ class SmartControlHub:
 
         if not self.zones:
             raise SmartControlError("No controllable zones found")
+
+    def _validate_zone_names(self) -> None:
+        """Reject ambiguous or missing names instead of routing unsafe writes."""
+        seen: set[str] = set()
+        for addr, name in self.zones.items():
+            if not name or name == f"Zone {addr}":
+                raise SmartControlError(f"Zone {addr} has no configured name")
+            key = name.strip().casefold()
+            if key in seen:
+                raise SmartControlError(f"Duplicate ventilation zone name: {name}")
+            seen.add(key)
+
+    def _resolve_zone(self, name: str) -> int:
+        """Resolve the current protocol address at the moment of writing."""
+        for addr, current_name in self.zones.items():
+            if current_name.strip().casefold() == name.strip().casefold():
+                return addr
+        raise SmartControlError(f"Ventilation zone not found: {name}")
 
     def _ensure(self) -> None:
         if self._client and self._client.is_alive():
@@ -427,6 +446,10 @@ class SmartControlHub:
                     client.subscribe(addr)
                 except OSError:
                     pass
+            # Notifications may update names while the socket remains open.
+            for addr in self.zones:
+                self.zones[addr] = self._zone_name(addr)
+            self._validate_zone_names()
             return self._snapshot()
 
     def _snapshot(self) -> HubData:
@@ -434,8 +457,9 @@ class SmartControlHub:
         st = client.state
         zones = {}
         for addr, name in self.zones.items():
-            zones[addr] = {
+            zones[name.strip().casefold()] = {
                 "name": name,
+                "address": addr,
                 "speed": _f32(st, (addr, PID_SPEED)),
                 "mode": _u8(st, (addr, PID_MODE)),
                 "target_temp": _f32(st, (addr, PID_TARGET_TEMP)),
@@ -462,7 +486,7 @@ class SmartControlHub:
                 system["firmware"] = _str_val(st, (addr, PID_SYS_FIRMWARE))
         return {"zones": zones, "system": system}
 
-    def set_stage(self, addr: int, stage: float) -> None:
+    def set_stage(self, name: str, stage: float) -> None:
         """Set fan speed: 0=off, otherwise continuously from 0.5 to 4.0."""
         stage = float(stage)
         if stage <= 0:
@@ -472,6 +496,9 @@ class SmartControlHub:
         with self._lock:
             self._ensure()
             client = self._client
+            self.zones = {addr: self._zone_name(addr) for addr in self.zones}
+            self._validate_zone_names()
+            addr = self._resolve_zone(name)
             mv = client.state.get((addr, PID_MODE))
             cur_mode = mv[1][0] if mv else 0
             # High nibble holds the direction; clear it to force manual mode.
@@ -483,18 +510,24 @@ class SmartControlHub:
             if reply is None:
                 raise SmartControlError("No reply from gateway when setting stage")
 
-    def set_mode(self, addr: int, mode: int) -> None:
+    def set_mode(self, name: str, mode: int) -> None:
         """Set the ventilation mode (0=exhaust, 1=supply, 2=alternating)."""
         with self._lock:
             self._ensure()
+            self.zones = {addr: self._zone_name(addr) for addr in self.zones}
+            self._validate_zone_names()
+            addr = self._resolve_zone(name)
             reply = self._client.set_property(addr, 6, PID_MODE, bytes([mode & 0x0F]))
             if reply is None:
                 raise SmartControlError("No reply from gateway when setting mode")
 
-    def set_target_temp(self, addr: int, temp: float) -> None:
+    def set_target_temp(self, name: str, temp: float) -> None:
         """Set the target temperature configured for one zone."""
         with self._lock:
             self._ensure()
+            self.zones = {addr: self._zone_name(addr) for addr in self.zones}
+            self._validate_zone_names()
+            addr = self._resolve_zone(name)
             reply = self._client.set_property(
                 addr, 9, PID_TARGET_TEMP, struct.pack("<f", float(temp))
             )
