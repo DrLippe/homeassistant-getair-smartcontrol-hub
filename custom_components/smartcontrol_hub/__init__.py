@@ -67,6 +67,7 @@ def _migrate_zone_registry(hass: HomeAssistant, entry: ConfigEntry, zones: dict)
 
 
 PLATFORMS: tuple[Platform, ...] = (
+    Platform.BUTTON,
     Platform.FAN,
     Platform.NUMBER,
     Platform.SELECT,
